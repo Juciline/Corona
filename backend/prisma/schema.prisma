@@ -1,0 +1,222 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  passwordHash   String
+  name           String
+  phone          String
+  cpf            String         @unique
+  avatarUrl      String?
+  bio            String?
+  role           UserRole       @default(PASSENGER)
+  isVerified     Boolean        @default(false)
+  documentUrl    String?
+  documentStatus DocumentStatus @default(NOT_SUBMITTED)
+  averageRating  Float          @default(0)
+  totalReviews   Int            @default(0)
+  totalRides     Int            @default(0)
+  totalTrips     Int            @default(0)
+
+  vehicles        Vehicle[]
+  driverRides     Ride[]         @relation("DriverRides")
+  rideRequests    RideRequest[]
+  givenReviews    Review[]       @relation("ReviewAuthor")
+  receivedReviews Review[]       @relation("ReviewTarget")
+  notifications   Notification[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([cpf])
+}
+
+enum UserRole {
+  DRIVER
+  PASSENGER
+  BOTH
+}
+
+enum DocumentStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Vehicle {
+  id       String  @id @default(cuid())
+  userId   String
+  brand    String
+  model    String
+  year     Int
+  color    String
+  plate    String  @unique
+  capacity Int
+  photoUrl String?
+  isActive Boolean @default(true)
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rides Ride[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Ride {
+  id              String     @id @default(cuid())
+  driverId        String
+  vehicleId       String
+  originName      String
+  originLat       Float
+  originLng       Float
+  destinationName String
+  destinationLat  Float
+  destinationLng  Float
+  stops           Json?
+  departureTime   DateTime
+  isRecurring     Boolean    @default(false)
+  recurringDays   Int[]
+  recurringUntil  DateTime?
+  availableSeats  Int
+  pricePerSeat    Float
+  description     String?
+  status          RideStatus @default(SCHEDULED)
+
+  driver   User         @relation("DriverRides", fields: [driverId], references: [id])
+  vehicle  Vehicle      @relation(fields: [vehicleId], references: [id])
+  requests RideRequest[]
+  reviews  Review[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([driverId])
+  @@index([departureTime])
+  @@index([status])
+}
+
+enum RideStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model RideRequest {
+  id              String        @id @default(cuid())
+  rideId          String
+  passengerId     String
+  pickupName      String
+  pickupLat       Float
+  pickupLng       Float
+  dropoffName     String
+  dropoffLat      Float
+  dropoffLng      Float
+  status          RequestStatus @default(PENDING)
+  message         String?
+  rejectionReason String?
+  amount          Float
+  paymentStatus   PaymentStatus @default(PENDING)
+
+  ride      Ride     @relation(fields: [rideId], references: [id])
+  passenger User     @relation(fields: [passengerId], references: [id])
+  payment   Payment?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([rideId, passengerId])
+  @@index([rideId])
+  @@index([passengerId])
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  REFUNDED
+  FAILED
+}
+
+model Review {
+  id       String  @id @default(cuid())
+  rideId   String
+  authorId String
+  targetId String
+  rating   Int
+  comment  String?
+
+  ride   Ride @relation(fields: [rideId], references: [id])
+  author User @relation("ReviewAuthor", fields: [authorId], references: [id])
+  target User @relation("ReviewTarget", fields: [targetId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([rideId, authorId])
+  @@index([targetId])
+}
+
+model Payment {
+  id                    String        @id @default(cuid())
+  rideRequestId         String        @unique
+  stripePaymentIntentId String?
+  stripeTransferId      String?
+  amount                Float
+  platformFee           Float
+  driverAmount          Float
+  status                PaymentStatus @default(PENDING)
+
+  rideRequest RideRequest @relation(fields: [rideRequestId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([stripePaymentIntentId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  data      Json?
+  read      Boolean          @default(false)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, read])
+}
+
+enum NotificationType {
+  RIDE_REQUEST
+  REQUEST_ACCEPTED
+  REQUEST_REJECTED
+  RIDE_CANCELLED
+  RIDE_REMINDER
+  PAYMENT_RECEIVED
+  REVIEW_RECEIVED
+  DOCUMENT_STATUS
+  SYSTEM
+}
