@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "skills": {
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "9e1c8b3103f92fa8092568a44fe64858de7c5c9dc65ce4bea8f168080e889cfd",
+      "version": "1.0.0"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "516bd2154eb843a8240e43d5b285229129853114ad7075a5e141e1c08e408c84",
+      "version": "1.2.0"
+    },
+    "spec-driven-development": {
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/spec-driven-development/SKILL.md",
+      "computedHash": "a646faab486907990abf2b5faa329e168e11b83c8a64f68ca2a8568ec3984276",
+      "version": "2.0.1"
+    }
+  },
+  "dependencies": {
+    "@nestjs/core": "^10.0.0",
+    "@nestjs/common": "^10.0.0",
+    "@nestjs/platform-express": "^10.0.0",
+    "@nestjs/swagger": "^7.0.0",
+    "@nestjs/websockets": "^10.0.0",
+    "@nestjs/platform-socket.io": "^10.0.0",
+    "@prisma/client": "^5.0.0",
+    "prisma": "^5.0.0",
+    "next": "^14.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tailwindcss": "^3.4.0",
+    "socket.io": "^4.7.0",
+    "socket.io-client": "^4.7.0",
+    "leaflet": "^1.9.0",
+    "stripe": "^14.0.0",
+    "next-auth": "^5.0.0",
+    "zustand": "^4.5.0",
+    "class-validator": "^0.14.0",
+    "class-transformer": "^0.5.0",
+    "bcrypt": "^5.1.0",
+    "passport": "^0.7.0",
+    "@nestjs/jwt": "^10.0.0",
+    "ioredis": "^5.3.0"
+  }
+}
