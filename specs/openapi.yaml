@@ -1,0 +1,1148 @@
+openapi: 3.1.0
+info:
+  title: CaronaShare API
+  description: API REST para sistema de caronas compartilhadas
+  version: 1.0.0
+  contact:
+    name: CaronaShare Team
+
+servers:
+  - url: http://localhost:3001/api
+    description: Desenvolvimento
+  - url: https://api.caronashare.com
+    description: Produção
+
+tags:
+  - name: auth
+    description: Autenticação e autorização
+  - name: users
+    description: Gestão de usuários
+  - name: vehicles
+    description: Gestão de veículos
+  - name: rides
+    description: Caronas (ofertas)
+  - name: requests
+    description: Solicitações de carona
+  - name: matching
+    description: Algoritmo de matching
+  - name: payments
+    description: Pagamentos
+  - name: reviews
+    description: Avaliações
+  - name: notifications
+    description: Notificações
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # ---- Auth ----
+    RegisterRequest:
+      type: object
+      required: [email, password, name, phone, cpf]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        name:
+          type: string
+        phone:
+          type: string
+        cpf:
+          type: string
+          pattern: '^\d{11}$'
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+
+    # ---- User ----
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [DRIVER, PASSENGER, BOTH]
+        isVerified:
+          type: boolean
+        documentStatus:
+          type: string
+          enum: [NOT_SUBMITTED, PENDING, APPROVED, REJECTED]
+        averageRating:
+          type: number
+        totalReviews:
+          type: integer
+        totalRides:
+          type: integer
+        totalTrips:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        phone:
+          type: string
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+
+    # ---- Vehicle ----
+    Vehicle:
+      type: object
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        brand:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        color:
+          type: string
+        plate:
+          type: string
+        capacity:
+          type: integer
+        photoUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    CreateVehicleRequest:
+      type: object
+      required: [brand, model, year, color, plate, capacity]
+      properties:
+        brand:
+          type: string
+        model:
+          type: string
+        year:
+          type: integer
+        color:
+          type: string
+        plate:
+          type: string
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 8
+        photoUrl:
+          type: string
+
+    # ---- Ride ----
+    Ride:
+      type: object
+      properties:
+        id:
+          type: string
+        driverId:
+          type: string
+        vehicleId:
+          type: string
+        originName:
+          type: string
+        originLat:
+          type: number
+        originLng:
+          type: number
+        destinationName:
+          type: string
+        destinationLat:
+          type: number
+        destinationLng:
+          type: number
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stop'
+        departureTime:
+          type: string
+          format: date-time
+        isRecurring:
+          type: boolean
+        recurringDays:
+          type: array
+          items:
+            type: integer
+        availableSeats:
+          type: integer
+        pricePerSeat:
+          type: number
+        description:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [SCHEDULED, IN_PROGRESS, COMPLETED, CANCELLED]
+        driver:
+          $ref: '#/components/schemas/User'
+        vehicle:
+          $ref: '#/components/schemas/Vehicle'
+
+    Stop:
+      type: object
+      properties:
+        name:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        order:
+          type: integer
+
+    CreateRideRequest:
+      type: object
+      required: [originName, originLat, originLng, destinationName, destinationLat, destinationLng, departureTime, availableSeats, pricePerSeat, vehicleId]
+      properties:
+        originName:
+          type: string
+        originLat:
+          type: number
+        originLng:
+          type: number
+        destinationName:
+          type: string
+        destinationLat:
+          type: number
+        destinationLng:
+          type: number
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/Stop'
+        departureTime:
+          type: string
+          format: date-time
+        isRecurring:
+          type: boolean
+        recurringDays:
+          type: array
+          items:
+            type: integer
+        recurringUntil:
+          type: string
+          format: date-time
+        availableSeats:
+          type: integer
+          minimum: 1
+          maximum: 8
+        pricePerSeat:
+          type: number
+        vehicleId:
+          type: string
+        description:
+          type: string
+
+    # ---- Ride Request ----
+    RideRequestModel:
+      type: object
+      properties:
+        id:
+          type: string
+        rideId:
+          type: string
+        passengerId:
+          type: string
+        pickupName:
+          type: string
+        pickupLat:
+          type: number
+        pickupLng:
+          type: number
+        dropoffName:
+          type: string
+        dropoffLat:
+          type: number
+        dropoffLng:
+          type: number
+        status:
+          type: string
+          enum: [PENDING, ACCEPTED, REJECTED, CANCELLED, COMPLETED]
+        message:
+          type: string
+          nullable: true
+        amount:
+          type: number
+        paymentStatus:
+          type: string
+          enum: [PENDING, AUTHORIZED, CAPTURED, REFUNDED, FAILED]
+        passenger:
+          $ref: '#/components/schemas/User'
+
+    CreateRideRequestModel:
+      type: object
+      required: [pickupName, pickupLat, pickupLng, dropoffName, dropoffLat, dropoffLng]
+      properties:
+        pickupName:
+          type: string
+        pickupLat:
+          type: number
+        pickupLng:
+          type: number
+        dropoffName:
+          type: string
+        dropoffLat:
+          type: number
+        dropoffLng:
+          type: number
+        message:
+          type: string
+
+    # ---- Matching ----
+    MatchResult:
+      type: object
+      properties:
+        ride:
+          $ref: '#/components/schemas/Ride'
+        score:
+          type: number
+          description: Score de compatibilidade (0-1)
+        detourKm:
+          type: number
+          description: Desvio adicional em km
+        pickupPoint:
+          $ref: '#/components/schemas/GeoPoint'
+        dropoffPoint:
+          $ref: '#/components/schemas/GeoPoint'
+        estimatedPrice:
+          type: number
+
+    GeoPoint:
+      type: object
+      properties:
+        lat:
+          type: number
+        lng:
+          type: number
+
+    # ---- Payment ----
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+        amount:
+          type: number
+        platformFee:
+          type: number
+        driverAmount:
+          type: number
+        status:
+          type: string
+          enum: [PENDING, AUTHORIZED, CAPTURED, REFUNDED, FAILED]
+        createdAt:
+          type: string
+          format: date-time
+
+    # ---- Review ----
+    Review:
+      type: object
+      properties:
+        id:
+          type: string
+        rideId:
+          type: string
+        authorId:
+          type: string
+        targetId:
+          type: string
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateReviewRequest:
+      type: object
+      required: [rating]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+
+    # ---- Notification ----
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [RIDE_REQUEST, REQUEST_ACCEPTED, REQUEST_REJECTED, RIDE_CANCELLED, RIDE_REMINDER, PAYMENT_RECEIVED, REVIEW_RECEIVED, DOCUMENT_STATUS, SYSTEM]
+        title:
+          type: string
+        message:
+          type: string
+        data:
+          type: object
+          nullable: true
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    # ---- Pagination ----
+    PaginatedResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items: {}
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+
+    # ---- Error ----
+    ErrorResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+        message:
+          type: string
+        error:
+          type: string
+
+paths:
+  # ---- Auth ----
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Registrar novo usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Usuário criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '409':
+          description: E-mail já cadastrado
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login bem-sucedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Credenciais inválidas
+
+  /auth/refresh:
+    post:
+      tags: [auth]
+      summary: Renovar token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token renovado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+
+  # ---- Users ----
+  /users/me:
+    get:
+      tags: [users]
+      summary: Obter perfil do usuário logado
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Perfil do usuário
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+    patch:
+      tags: [users]
+      summary: Atualizar perfil
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: Perfil atualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /users/{id}:
+    get:
+      tags: [users]
+      summary: Obter perfil público de um usuário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Perfil público
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+
+  /users/me/document:
+    post:
+      tags: [users]
+      summary: Enviar documento (CNH) para verificação
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [document]
+              properties:
+                document:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Documento enviado
+
+  # ---- Vehicles ----
+  /vehicles:
+    get:
+      tags: [vehicles]
+      summary: Listar veículos do usuário
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Lista de veículos
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Vehicle'
+    post:
+      tags: [vehicles]
+      summary: Cadastrar veículo
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleRequest'
+      responses:
+        '201':
+          description: Veículo criado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+
+  /vehicles/{id}:
+    get:
+      tags: [vehicles]
+      summary: Obter veículo por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Veículo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Vehicle'
+    put:
+      tags: [vehicles]
+      summary: Atualizar veículo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateVehicleRequest'
+      responses:
+        '200':
+          description: Veículo atualizado
+    delete:
+      tags: [vehicles]
+      summary: Remover veículo
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Veículo removido
+
+  # ---- Rides ----
+  /rides:
+    get:
+      tags: [rides]
+      summary: Listar caronas (com filtros)
+      parameters:
+        - name: originLat
+          in: query
+          schema:
+            type: number
+        - name: originLng
+          in: query
+          schema:
+            type: number
+        - name: destinationLat
+          in: query
+          schema:
+            type: number
+        - name: destinationLng
+          in: query
+          schema:
+            type: number
+        - name: date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: minSeats
+          in: query
+          schema:
+            type: integer
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        '200':
+          description: Lista de caronas
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Ride'
+                  total:
+                    type: integer
+                  page:
+                    type: integer
+                  limit:
+                    type: integer
+    post:
+      tags: [rides]
+      summary: Criar carona (motorista)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRideRequest'
+      responses:
+        '201':
+          description: Carona criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ride'
+
+  /rides/{id}:
+    get:
+      tags: [rides]
+      summary: Obter detalhes da carona
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detalhes da carona
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ride'
+    patch:
+      tags: [rides]
+      summary: Atualizar carona
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRideRequest'
+      responses:
+        '200':
+          description: Carona atualizada
+
+  /rides/{id}/cancel:
+    post:
+      tags: [rides]
+      summary: Cancelar carona
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Carona cancelada
+
+  /rides/{id}/start:
+    post:
+      tags: [rides]
+      summary: Iniciar viagem (check-in motorista)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Viagem iniciada
+
+  /rides/{id}/complete:
+    post:
+      tags: [rides]
+      summary: Concluir viagem
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Viagem concluída
+
+  /rides/{id}/requests:
+    get:
+      tags: [requests]
+      summary: Listar solicitações de uma carona
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de solicitações
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RideRequestModel'
+    post:
+      tags: [requests]
+      summary: Solicitar carona (passageiro)
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRideRequestModel'
+      responses:
+        '201':
+          description: Solicitação criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RideRequestModel'
+
+  /rides/{rideId}/requests/{requestId}/accept:
+    post:
+      tags: [requests]
+      summary: Aceitar solicitação
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: rideId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Solicitação aceita
+
+  /rides/{rideId}/requests/{requestId}/reject:
+    post:
+      tags: [requests]
+      summary: Rejeitar solicitação
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: rideId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requestId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Solicitação rejeitada
+
+  # ---- Matching ----
+  /matching/search:
+    post:
+      tags: [matching]
+      summary: Buscar caronas com matching por trecho
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [originLat, originLng, destinationLat, destinationLng]
+              properties:
+                originLat:
+                  type: number
+                originLng:
+                  type: number
+                destinationLat:
+                  type: number
+                destinationLng:
+                  type: number
+                date:
+                  type: string
+                  format: date
+                maxDetourKm:
+                  type: number
+                  default: 5
+      responses:
+        '200':
+          description: Resultados do matching
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MatchResult'
+
+  # ---- Payments ----
+  /payments/{rideRequestId}/create-intent:
+    post:
+      tags: [payments]
+      summary: Criar intenção de pagamento
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: rideRequestId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Payment Intent criado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  clientSecret:
+                    type: string
+                  paymentId:
+                    type: string
+
+  /payments/webhook:
+    post:
+      tags: [payments]
+      summary: Webhook do Stripe
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Webhook processado
+
+  # ---- Reviews ----
+  /rides/{rideId}/reviews:
+    post:
+      tags: [reviews]
+      summary: Avaliar participante da viagem
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: rideId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetId, rating]
+              properties:
+                targetId:
+                  type: string
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                comment:
+                  type: string
+      responses:
+        '201':
+          description: Avaliação criada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+
+  /users/{id}/reviews:
+    get:
+      tags: [reviews]
+      summary: Listar avaliações de um usuário
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de avaliações
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Review'
+
+  # ---- Notifications ----
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: Listar notificações do usuário
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Lista de notificações
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+
+  /notifications/{id}/read:
+    post:
+      tags: [notifications]
+      summary: Marcar notificação como lida
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Notificação marcada como lida
+
+  /notifications/read-all:
+    post:
+      tags: [notifications]
+      summary: Marcar todas como lidas
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Todas marcadas como lidas
