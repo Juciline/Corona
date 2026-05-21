@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CaronaShare - Home</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'DM Sans', sans-serif; }
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-50">
+
+  <!-- Navbar -->
+  <nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 bg-[#1B6B4A] rounded-lg flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 5h4m4.5-3.5L17 12h-1.5M5 12H3m2.5 0l1.5-3.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <span class="text-xl font-bold text-[#1B6B4A]">CaronaShare</span>
+        </div>
+        <div class="hidden md:flex items-center gap-6">
+          <a href="#" class="text-gray-600 hover:text-[#1B6B4A] font-medium">Buscar</a>
+          <a href="#" class="text-gray-600 hover:text-[#1B6B4A] font-medium">Oferecer</a>
+          <a href="#" class="text-gray-600 hover:text-[#1B6B4A] font-medium">Como Funciona</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <button class="text-gray-600 hover:text-[#1B6B4A] font-medium px-4 py-2">Entrar</button>
+          <button class="bg-[#1B6B4A] text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-[#0F4A32] transition-colors">
+            Cadastrar
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="relative bg-gradient-to-br from-[#1B6B4A] to-[#0F4A32] text-white overflow-hidden">
+    <div class="absolute inset-0 opacity-10">
+      <div class="absolute top-20 left-10 w-72 h-72 bg-white rounded-full blur-3xl"></div>
+      <div class="absolute bottom-10 right-20 w-96 h-96 bg-[#F59E0B] rounded-full blur-3xl"></div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative">
+      <div class="grid lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <h1 class="text-4xl lg:text-5xl font-bold leading-tight mb-6">
+            Viaje junto,<br>
+            <span class="text-[#FCD34D]">gaste menos.</span>
+          </h1>
+          <p class="text-lg text-green-100 mb-8 max-w-md">
+            Encontre caronas seguras e econômicas para qualquer destino.
+            Conecte-se com motoristas verificados e viaje com tranquilidade.
+          </p>
+
+          <!-- Search Box -->
+          <div class="bg-white rounded-2xl p-6 shadow-xl">
+            <div class="grid sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label class="text-sm font-medium text-gray-600">Saindo de</label>
+                <div class="flex items-center gap-2 mt-1 px-4 py-3 border border-gray-200 rounded-lg">
+                  <svg class="w-5 h-5 text-[#1B6B4A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  <span class="text-gray-800">São Paulo, SP</span>
+                </div>
+              </div>
+              <div>
+                <label class="text-sm font-medium text-gray-600">Indo para</label>
+                <div class="flex items-center gap-2 mt-1 px-4 py-3 border border-gray-200 rounded-lg">
+                  <svg class="w-5 h-5 text-[#F59E0B]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                  </svg>
+                  <span class="text-gray-800">Rio de Janeiro, RJ</span>
+                </div>
+              </div>
+            </div>
+            <div class="grid sm:grid-cols-3 gap-4 mb-4">
+              <div>
+                <label class="text-sm font-medium text-gray-600">Data</label>
+                <input type="date" class="w-full mt-1 px-4 py-3 border border-gray-200 rounded-lg text-gray-800" />
+              </div>
+              <div>
+                <label class="text-sm font-medium text-gray-600">Passageiros</label>
+                <select class="w-full mt-1 px-4 py-3 border border-gray-200 rounded-lg text-gray-800">
+                  <option>1 pessoa</option>
+                  <option>2 pessoas</option>
+                  <option>3 pessoas</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button class="w-full bg-[#1B6B4A] text-white py-3 rounded-lg font-semibold hover:bg-[#0F4A32] transition-colors">
+                  Buscar Caronas
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="hidden lg:block">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center">
+              <p class="text-3xl font-bold text-[#FCD34D]">12.5K+</p>
+              <p class="text-green-100 mt-1">Usuários ativos</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center">
+              <p class="text-3xl font-bold text-[#FCD34D]">45K+</p>
+              <p class="text-green-100 mt-1">Caronas realizadas</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center">
+              <p class="text-3xl font-bold text-[#FCD34D]">R$2.1M</p>
+              <p class="text-green-100 mt-1">Economizados</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center">
+              <p class="text-3xl font-bold text-[#FCD34D]">4.8</p>
+              <p class="text-green-100 mt-1">Avaliação média</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ride Cards Preview -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h2 class="text-2xl font-bold text-gray-900">Caronas populares</h2>
+        <p class="text-gray-500 mt-1">As viagens mais procuradas da semana</p>
+      </div>
+      <a href="#" class="text-[#1B6B4A] font-semibold hover:underline">Ver todas →</a>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Card 1 -->
+      <div class="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow p-6 cursor-pointer">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-full bg-[#E8F5EF] text-[#1B6B4A] flex items-center justify-center font-bold text-lg">MA</div>
+          <div>
+            <h3 class="font-semibold text-gray-900">Maria A.</h3>
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-[#F59E0B] fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <span class="text-sm text-gray-600">4.9 (127)</span>
+            </div>
+          </div>
+          <span class="ml-auto text-2xl font-bold text-[#1B6B4A]">R$ 45</span>
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="flex flex-col items-center">
+            <div class="w-3 h-3 rounded-full bg-[#1B6B4A]"></div>
+            <div class="w-0.5 h-8 bg-gray-300"></div>
+            <div class="w-3 h-3 rounded-full bg-[#F59E0B]"></div>
+          </div>
+          <div class="flex-1">
+            <p class="font-medium text-gray-900">São Paulo, SP</p>
+            <p class="text-sm text-gray-500 mt-3">Campinas, SP</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm text-gray-500 border-t pt-4">
+          <span>23 Mai, 08:00</span>
+          <span class="text-[#1B6B4A] font-medium">3 vagas</span>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow p-6 cursor-pointer">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-full bg-[#FEF3C7] text-[#D97706] flex items-center justify-center font-bold text-lg">JS</div>
+          <div>
+            <h3 class="font-semibold text-gray-900">João S.</h3>
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-[#F59E0B] fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <span class="text-sm text-gray-600">4.7 (89)</span>
+            </div>
+          </div>
+          <span class="ml-auto text-2xl font-bold text-[#1B6B4A]">R$ 120</span>
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="flex flex-col items-center">
+            <div class="w-3 h-3 rounded-full bg-[#1B6B4A]"></div>
+            <div class="w-0.5 h-8 bg-gray-300"></div>
+            <div class="w-3 h-3 rounded-full bg-[#F59E0B]"></div>
+          </div>
+          <div class="flex-1">
+            <p class="font-medium text-gray-900">São Paulo, SP</p>
+            <p class="text-sm text-gray-500 mt-3">Rio de Janeiro, RJ</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm text-gray-500 border-t pt-4">
+          <span>24 Mai, 06:00</span>
+          <span class="text-[#1B6B4A] font-medium">2 vagas</span>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow p-6 cursor-pointer">
+        <div class="flex items-center gap-4 mb-4">
+          <div class="w-12 h-12 rounded-full bg-[#EDE9FE] text-[#7C3AED] flex items-center justify-center font-bold text-lg">AL</div>
+          <div>
+            <h3 class="font-semibold text-gray-900">Ana L.</h3>
+            <div class="flex items-center gap-1">
+              <svg class="w-4 h-4 text-[#F59E0B] fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+              <span class="text-sm text-gray-600">5.0 (203)</span>
+            </div>
+          </div>
+          <span class="ml-auto text-2xl font-bold text-[#1B6B4A]">R$ 35</span>
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="flex flex-col items-center">
+            <div class="w-3 h-3 rounded-full bg-[#1B6B4A]"></div>
+            <div class="w-0.5 h-8 bg-gray-300"></div>
+            <div class="w-3 h-3 rounded-full bg-[#F59E0B]"></div>
+          </div>
+          <div class="flex-1">
+            <p class="font-medium text-gray-900">Belo Horizonte, MG</p>
+            <p class="text-sm text-gray-500 mt-3">Ouro Preto, MG</p>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm text-gray-500 border-t pt-4">
+          <span>25 Mai, 09:00</span>
+          <span class="text-[#1B6B4A] font-medium">4 vagas</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="bg-white py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold text-gray-900 text-center mb-12">Como funciona</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center">
+          <div class="w-16 h-16 bg-[#E8F5EF] rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-[#1B6B4A]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-gray-900 mb-2">1. Busque</h3>
+          <p class="text-gray-500">Encontre caronas disponíveis na sua rota com poucos cliques</p>
+        </div>
+        <div class="text-center">
+          <div class="w-16 h-16 bg-[#FEF3C7] rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-[#D97706]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 5h4m4.5-3.5L17 12h-1.5M5 12H3m2.5 0l1.5-3.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-gray-900 mb-2">2. Conecte</h3>
+          <p class="text-gray-500">Solicite sua vaga e converse com o motorista</p>
+        </div>
+        <div class="text-center">
+          <div class="w-16 h-16 bg-[#EDE9FE] rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-[#7C3AED]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+          <h3 class="font-semibold text-gray-900 mb-2">3. Viaje</h3>
+          <p class="text-gray-500">Embarque, viaje com segurança e avalie ao final</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-gray-400 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-4 gap-8">
+        <div>
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-8 h-8 bg-[#1B6B4A] rounded-lg flex items-center justify-center">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 5h4m4.5-3.5L17 12h-1.5M5 12H3m2.5 0l1.5-3.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <span class="text-xl font-bold text-white">CaronaShare</span>
+          </div>
+          <p class="text-sm">Conectando pessoas, economizando recursos.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold text-white mb-3">Plataforma</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white">Buscar Carona</a></li>
+            <li><a href="#" class="hover:text-white">Oferecer Carona</a></li>
+            <li><a href="#" class="hover:text-white">Como Funciona</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-white mb-3">Segurança</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white">Verificação</a></li>
+            <li><a href="#" class="hover:text-white">Seguro</a></li>
+            <li><a href="#" class="hover:text-white">Denúncias</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold text-white mb-3">Legal</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="#" class="hover:text-white">Termos de Uso</a></li>
+            <li><a href="#" class="hover:text-white">Privacidade</a></li>
+            <li><a href="#" class="hover:text-white">LGPD</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
