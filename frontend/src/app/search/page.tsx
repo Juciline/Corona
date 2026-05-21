@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Navbar from '@/components/Navbar'
 import RideCard from '@/components/RideCard'
@@ -51,6 +51,14 @@ const mockResults = [
 ]
 
 export default function SearchPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gray-50" />}>
+      <SearchContent />
+    </Suspense>
+  )
+}
+
+function SearchContent() {
   const searchParams = useSearchParams()
   const origin = searchParams.get('origin') || 'São Paulo'
   const destination = searchParams.get('destination') || 'Rio de Janeiro'

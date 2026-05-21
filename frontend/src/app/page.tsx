@@ -16,7 +16,7 @@ const popularRides = [
     date: '23 Mai, 08:00',
     price: 45,
     seats: 3,
-    color: 'green',
+    color: 'green' as const,
   },
   {
     id: '2',
@@ -29,7 +29,7 @@ const popularRides = [
     date: '24 Mai, 06:00',
     price: 120,
     seats: 2,
-    color: 'amber',
+    color: 'amber' as const,
   },
   {
     id: '3',
@@ -42,7 +42,7 @@ const popularRides = [
     date: '25 Mai, 09:00',
     price: 35,
     seats: 4,
-    color: 'purple',
+    color: 'purple' as const,
   },
 ]
 

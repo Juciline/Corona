@@ -28,13 +28,22 @@ export default function Navbar() {
             <Link href="/offer" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
               Oferecer
             </Link>
-            <Link href="/how-it-works" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
-              Como Funciona
+            <Link href="/dashboard" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
+              Painel
+            </Link>
+            <Link href="/vehicles" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
+              Veículos
+            </Link>
+            <Link href="/notifications" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
+              Notificações
             </Link>
           </div>
 
           {/* Auth Buttons */}
           <div className="flex items-center gap-3">
+            <Link href="/profile/d1" className="text-gray-600 hover:text-primary-500 font-medium px-4 py-2">
+              Perfil
+            </Link>
             <Link href="/login" className="text-gray-600 hover:text-primary-500 font-medium px-4 py-2">
               Entrar
             </Link>
@@ -64,7 +73,10 @@ export default function Navbar() {
             <div className="flex flex-col gap-3">
               <Link href="/search" className="text-gray-600 hover:text-primary-500 font-medium py-2">Buscar</Link>
               <Link href="/offer" className="text-gray-600 hover:text-primary-500 font-medium py-2">Oferecer</Link>
-              <Link href="/how-it-works" className="text-gray-600 hover:text-primary-500 font-medium py-2">Como Funciona</Link>
+              <Link href="/dashboard" className="text-gray-600 hover:text-primary-500 font-medium py-2">Painel</Link>
+              <Link href="/vehicles" className="text-gray-600 hover:text-primary-500 font-medium py-2">Veículos</Link>
+              <Link href="/notifications" className="text-gray-600 hover:text-primary-500 font-medium py-2">Notificações</Link>
+              <Link href="/profile/d1" className="text-gray-600 hover:text-primary-500 font-medium py-2">Perfil</Link>
             </div>
           </div>
         )}
