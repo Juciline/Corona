@@ -42,6 +42,9 @@ backend/prisma/migrations/**/migration_lock.toml
 frontend/.next/
 frontend/out/
 
+# Uploads
+backend/uploads/
+
 # Misc
 *.tsbuildinfo
 next-env.d.ts

@@ -17,6 +17,14 @@ export class RidesController {
     return this.ridesService.create(req.user.id, dto);
   }
 
+  @Get('mine')
+  @UseGuards(AuthGuard('jwt'))
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Listar caronas do motorista' })
+  getMyRides(@Request() req: any) {
+    return this.ridesService.getMyRides(req.user.id);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Listar caronas' })
   @ApiQuery({ name: 'originLat', required: false })

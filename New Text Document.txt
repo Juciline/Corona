@@ -1,0 +1,5 @@
+Papel	Email	Senha	Role	Pode
+Admin 🛡️	maria@teste.com	Teste123!	ADMIN	Aprovar CNH, criar caronas, solicitar
+Motorista 1 🚗	joao@teste.com	Teste123!	BOTH	Criar e solicitar caronas
+Motorista 2 🚗	joana@teste.com	Teste123!	BOTH	Criar e solicitar caronas
+Passageiro 🚶	A que você criou	(sua senha)	PASSENGER	Só solicitar

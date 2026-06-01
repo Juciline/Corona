@@ -1,23 +1,49 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
+import { api } from '@/lib/api'
+import { useAuthStore } from '@/lib/store'
 
 export default function ReviewPage() {
   const params = useParams()
+  const { token } = useAuthStore()
+  const [ride, setRide] = useState<any>(null)
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [comment, setComment] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
 
-  const target = { id: 'd1', name: 'Maria A.', initials: 'MA', role: 'Motorista' }
+  useEffect(() => {
+    if (!params.id) return
+    api.rides.getById(params.id as string).then(setRide).catch(() => {})
+  }, [params.id])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setSubmitted(true)
+    if (!token || !ride) return
+    setSending(true)
+    setError('')
+    try {
+      await api.reviews.create(token, ride.id, {
+        targetId: ride.driver?.id,
+        rating,
+        comment: comment || undefined,
+      })
+      setSubmitted(true)
+    } catch (err: any) {
+      setError(err.message)
+    } finally {
+      setSending(false)
+    }
   }
+
+  const targetName = ride?.driver?.name || 'Motorista'
+  const targetInitials = targetName.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase()
 
   if (submitted) {
     return (
@@ -47,18 +73,18 @@ export default function ReviewPage() {
         <p className="text-gray-500 mb-8">Como foi sua experiência?</p>
 
         <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-sm p-8 border">
-          {/* Target */}
+          {error && <div className="mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm">{error}</div>}
+
           <div className="flex items-center gap-4 mb-8 pb-6 border-b">
             <div className="w-14 h-14 rounded-full bg-primary-50 text-primary-500 flex items-center justify-center font-bold text-xl">
-              {target.initials}
+              {targetInitials}
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900">{target.name}</h3>
-              <p className="text-sm text-gray-500">{target.role}</p>
+              <h3 className="font-semibold text-gray-900">{targetName}</h3>
+              <p className="text-sm text-gray-500">Motorista</p>
             </div>
           </div>
 
-          {/* Stars */}
           <div className="text-center mb-8">
             <p className="text-sm font-medium text-gray-700 mb-3">Nota</p>
             <div className="flex justify-center gap-2">
@@ -89,7 +115,6 @@ export default function ReviewPage() {
             </p>
           </div>
 
-          {/* Comment */}
           <div className="mb-6">
             <label className="block text-sm font-medium text-gray-700 mb-1">Comentário (opcional)</label>
             <textarea
@@ -103,10 +128,10 @@ export default function ReviewPage() {
 
           <button
             type="submit"
-            disabled={rating === 0}
+            disabled={rating === 0 || sending}
             className="w-full bg-primary-500 text-white py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Enviar Avaliação
+            {sending ? 'Enviando...' : 'Enviar Avaliação'}
           </button>
         </form>
       </div>

@@ -49,7 +49,7 @@ export default function RideCard({
             </div>
           </div>
           <span className="ml-auto text-2xl font-bold text-primary-500 font-mono">
-            R$ {price}
+            $ {price}
           </span>
         </div>
 

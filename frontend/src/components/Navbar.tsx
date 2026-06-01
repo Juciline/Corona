@@ -1,10 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useAuthStore } from '@/lib/store'
 
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { user, logout, isAuthenticated } = useAuthStore()
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => setMounted(true), [])
+
+  const loggedIn = mounted && isAuthenticated()
 
   return (
     <nav className="bg-white shadow-sm sticky top-0 z-50">
@@ -28,28 +35,42 @@ export default function Navbar() {
             <Link href="/offer" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
               Oferecer
             </Link>
-            <Link href="/dashboard" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
-              Painel
-            </Link>
-            <Link href="/vehicles" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
-              Veículos
-            </Link>
-            <Link href="/notifications" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
-              Notificações
-            </Link>
+            {loggedIn && (
+              <>
+                <Link href="/dashboard" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
+                  Painel
+                </Link>
+                <Link href="/vehicles" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
+                  Veículos
+                </Link>
+                <Link href="/notifications" className="text-gray-600 hover:text-primary-500 font-medium transition-colors">
+                  Notificações
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Auth Buttons */}
-          <div className="flex items-center gap-3">
-            <Link href="/profile/d1" className="text-gray-600 hover:text-primary-500 font-medium px-4 py-2">
-              Perfil
-            </Link>
-            <Link href="/login" className="text-gray-600 hover:text-primary-500 font-medium px-4 py-2">
-              Entrar
-            </Link>
-            <Link href="/register" className="bg-primary-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-primary-700 transition-colors">
-              Cadastrar
-            </Link>
+          <div className="hidden md:flex items-center gap-3">
+            {loggedIn ? (
+              <>
+                <Link href={`/profile/${user?.id}`} className="text-gray-600 hover:text-primary-500 font-medium px-4 py-2">
+                  {user?.name}
+                </Link>
+                <button onClick={logout} className="text-gray-600 hover:text-red-500 font-medium px-4 py-2">
+                  Sair
+                </button>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="text-gray-600 hover:text-primary-500 font-medium px-4 py-2">
+                  Entrar
+                </Link>
+                <Link href="/register" className="bg-primary-500 text-white px-5 py-2.5 rounded-lg font-semibold hover:bg-primary-700 transition-colors">
+                  Cadastrar
+                </Link>
+              </>
+            )}
           </div>
 
           {/* Mobile menu button */}
@@ -73,10 +94,20 @@ export default function Navbar() {
             <div className="flex flex-col gap-3">
               <Link href="/search" className="text-gray-600 hover:text-primary-500 font-medium py-2">Buscar</Link>
               <Link href="/offer" className="text-gray-600 hover:text-primary-500 font-medium py-2">Oferecer</Link>
-              <Link href="/dashboard" className="text-gray-600 hover:text-primary-500 font-medium py-2">Painel</Link>
-              <Link href="/vehicles" className="text-gray-600 hover:text-primary-500 font-medium py-2">Veículos</Link>
-              <Link href="/notifications" className="text-gray-600 hover:text-primary-500 font-medium py-2">Notificações</Link>
-              <Link href="/profile/d1" className="text-gray-600 hover:text-primary-500 font-medium py-2">Perfil</Link>
+              {loggedIn ? (
+                <>
+                  <Link href="/dashboard" className="text-gray-600 hover:text-primary-500 font-medium py-2">Painel</Link>
+                  <Link href="/vehicles" className="text-gray-600 hover:text-primary-500 font-medium py-2">Veículos</Link>
+                  <Link href="/notifications" className="text-gray-600 hover:text-primary-500 font-medium py-2">Notificações</Link>
+                  <Link href={`/profile/${user?.id}`} className="text-gray-600 hover:text-primary-500 font-medium py-2">Perfil</Link>
+                  <button onClick={logout} className="text-left text-red-500 font-medium py-2">Sair</button>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className="text-gray-600 hover:text-primary-500 font-medium py-2">Entrar</Link>
+                  <Link href="/register" className="text-gray-600 hover:text-primary-500 font-medium py-2">Cadastrar</Link>
+                </>
+              )}
             </div>
           </div>
         )}

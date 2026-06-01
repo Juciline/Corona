@@ -103,7 +103,7 @@ export default function Hero() {
                 <p className="text-green-100 mt-1">Caronas realizadas</p>
               </div>
               <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center">
-                <p className="text-3xl font-bold text-secondary-300 font-mono">R$2.1M</p>
+                <p className="text-3xl font-bold text-secondary-300 font-mono">$2.1M</p>
                 <p className="text-green-100 mt-1">Economizados</p>
               </div>
               <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 text-center">

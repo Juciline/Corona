@@ -8,6 +8,7 @@ import {
   ConnectedSocket,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import * as jwt from 'jsonwebtoken';
 
 @WebSocketGateway({
   cors: {
@@ -22,19 +23,33 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   private activeUsers = new Map<string, string>(); // socketId -> userId
 
   handleConnection(client: Socket) {
-    console.log(`Client connected: ${client.id}`);
+    // Try to authenticate from handshake auth token
+    const token = client.handshake.auth?.token || client.handshake.headers?.authorization?.replace('Bearer ', '');
+    if (token) {
+      try {
+        const payload = jwt.verify(token, process.env.JWT_SECRET || 'caronashare-secret-key') as { sub: string };
+        this.activeUsers.set(client.id, payload.sub);
+        client.join(`user:${payload.sub}`);
+      } catch {
+        client.disconnect();
+      }
+    }
   }
 
   handleDisconnect(client: Socket) {
     this.activeUsers.delete(client.id);
-    console.log(`Client disconnected: ${client.id}`);
   }
 
   @SubscribeMessage('authenticate')
-  handleAuthenticate(@ConnectedSocket() client: Socket, @MessageBody() userId: string) {
-    this.activeUsers.set(client.id, userId);
-    client.join(`user:${userId}`);
-    return { event: 'authenticated', data: { userId } };
+  handleAuthenticate(@ConnectedSocket() client: Socket, @MessageBody() token: string) {
+    try {
+      const payload = jwt.verify(token, process.env.JWT_SECRET || 'caronashare-secret-key') as { sub: string; email: string; role: string };
+      this.activeUsers.set(client.id, payload.sub);
+      client.join(`user:${payload.sub}`);
+      return { event: 'authenticated', data: { userId: payload.sub } };
+    } catch {
+      return { event: 'auth-error', data: { message: 'Token inválido' } };
+    }
   }
 
   @SubscribeMessage('join-ride')

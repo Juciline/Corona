@@ -2,7 +2,10 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
+import { api } from '@/lib/api'
+import { useAuthStore } from '@/lib/store'
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -14,6 +17,9 @@ export default function RegisterPage() {
     confirmPassword: '',
   })
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const router = useRouter()
+  const setAuth = useAuthStore((s) => s.setAuth)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })
@@ -22,12 +28,26 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (formData.password !== formData.confirmPassword) {
-      alert('Senhas não conferem')
+      setError('Senhas não conferem')
       return
     }
     setLoading(true)
-    // TODO: integrate with API
-    setTimeout(() => setLoading(false), 1000)
+    setError('')
+    try {
+      const res = await api.auth.register({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        cpf: formData.cpf,
+        password: formData.password,
+      }) as { accessToken: string; user: any }
+      setAuth(res.user, res.accessToken)
+      router.push('/dashboard')
+    } catch (err: any) {
+      setError(err.message || 'Erro ao criar conta')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -41,6 +61,11 @@ export default function RegisterPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-md p-8 space-y-5">
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                {error}
+              </div>
+            )}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Nome completo</label>
               <input

@@ -1,9 +1,13 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class ReviewsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+  ) {}
 
   async create(rideId: string, authorId: string, targetId: string, rating: number, comment?: string) {
     const ride = await this.prisma.ride.findUnique({
@@ -39,6 +43,15 @@ export class ReviewsService {
 
     // Update target's average rating
     await this.updateUserRating(targetId);
+
+    // Notify target
+    await this.notifications.create(
+      targetId,
+      'REVIEW_RECEIVED',
+      'Nova avaliação',
+      `${review.author.name} deixou uma avaliação de ${rating} estrelas`,
+      { rideId, reviewId: review.id },
+    );
 
     return review;
   }

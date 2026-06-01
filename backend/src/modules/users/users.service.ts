@@ -48,4 +48,66 @@ export class UsersService {
       },
     });
   }
+
+  async uploadDocument(userId: string, file: Express.Multer.File) {
+    const documentUrl = `/uploads/documents/${file.filename}`;
+
+    const user = await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        documentUrl,
+        documentStatus: 'PENDING',
+      },
+      select: {
+        id: true,
+        documentUrl: true,
+        documentStatus: true,
+      },
+    });
+
+    return user;
+  }
+
+  async updateDocumentStatus(userId: string, documentStatus: 'APPROVED' | 'REJECTED') {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('Usuário não encontrado');
+
+    const role = documentStatus === 'APPROVED' ? 'BOTH' : user.role;
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        documentStatus,
+        role,
+        isVerified: documentStatus === 'APPROVED' ? true : user.isVerified,
+      },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        documentStatus: true,
+        role: true,
+        isVerified: true,
+      },
+    });
+  }
+
+  async getMyTrips(userId: string) {
+    const requests = await this.prisma.rideRequest.findMany({
+      where: {
+        passengerId: userId,
+        status: { in: ['ACCEPTED', 'COMPLETED'] },
+      },
+      include: {
+        ride: {
+          include: {
+            driver: { select: { id: true, name: true, avatarUrl: true, averageRating: true } },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return requests;
+  }
 }

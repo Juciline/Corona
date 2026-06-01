@@ -1,6 +1,9 @@
 # Backend Dockerfile - Multi-stage build
 FROM node:20-alpine AS base
 
+# Install OpenSSL for Prisma engine detection
+RUN apk add --no-cache openssl
+
 # Install dependencies only when needed
 FROM base AS deps
 WORKDIR /app
@@ -32,6 +35,9 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/docker-entrypoint.sh ./docker-entrypoint.sh
 
 RUN chmod +x ./docker-entrypoint.sh
+
+# Create uploads directory and fix permissions
+RUN mkdir -p /app/uploads && chown -R nestjs:nodejs /app/uploads /app/node_modules
 
 USER nestjs
 

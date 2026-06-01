@@ -1,27 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
 import StarRating from '@/components/StarRating'
+import { api } from '@/lib/api'
+import { useAuthStore } from '@/lib/store'
 
 type Tab = 'my-rides' | 'my-trips' | 'requests'
-
-const mockMyRides = [
-  { id: '1', origin: 'São Paulo, SP', destination: 'Campinas, SP', date: '25 Mai, 08:00', seats: 3, requests: 2, status: 'SCHEDULED' },
-  { id: '2', origin: 'São Paulo, SP', destination: 'Rio de Janeiro, RJ', date: '28 Mai, 06:00', seats: 4, requests: 5, status: 'SCHEDULED' },
-]
-
-const mockMyTrips = [
-  { id: '3', driver: 'João S.', origin: 'Campinas, SP', destination: 'São Paulo, SP', date: '22 Mai, 18:00', price: 45, status: 'COMPLETED' },
-  { id: '4', driver: 'Ana L.', origin: 'São Paulo, SP', destination: 'Santos, SP', date: '26 Mai, 09:00', price: 35, status: 'ACCEPTED' },
-]
-
-const mockRequests = [
-  { id: 'r1', passenger: 'Pedro M.', ride: 'SP → Campinas', date: '25 Mai', status: 'PENDING' },
-  { id: 'r2', passenger: 'Lucia F.', ride: 'SP → Campinas', date: '25 Mai', status: 'PENDING' },
-  { id: 'r3', passenger: 'Carlos R.', ride: 'SP → RJ', date: '28 Mai', status: 'ACCEPTED' },
-]
 
 const statusColors: Record<string, string> = {
   SCHEDULED: 'bg-blue-50 text-blue-700',
@@ -44,7 +30,48 @@ const statusLabels: Record<string, string> = {
 }
 
 export default function DashboardPage() {
+  const { token, user } = useAuthStore()
   const [tab, setTab] = useState<Tab>('my-rides')
+  const [myRides, setMyRides] = useState<any[]>([])
+  const [myTrips, setMyTrips] = useState<any[]>([])
+  const [requests, setRequests] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    if (!token) return
+    setLoading(true)
+    Promise.all([
+      api.rides.getMine(token).catch(() => [] as any[]),
+      api.users.getMyTrips(token).catch(() => [] as any[]),
+    ]).then(([rides, trips]) => {
+      const ridesList = rides as any[]
+      const tripsList = trips as any[]
+      setMyRides(ridesList)
+      setMyTrips(tripsList)
+      const allRequests = ridesList.flatMap((r: any) =>
+        (r.requests || []).map((req: any) => ({ ...req, ride: r }))
+      )
+      setRequests(allRequests)
+    }).finally(() => setLoading(false))
+  }, [token])
+
+  const handleAccept = async (rideId: string, requestId: string) => {
+    if (!token) return
+    try {
+      await api.rides.acceptRequest(token, rideId, requestId)
+      setRequests(requests.map(r => r.id === requestId ? { ...r, status: 'ACCEPTED' } : r))
+    } catch {}
+  }
+
+  const handleReject = async (rideId: string, requestId: string) => {
+    if (!token) return
+    try {
+      await api.rides.rejectRequest(token, rideId, requestId)
+      setRequests(requests.map(r => r.id === requestId ? { ...r, status: 'REJECTED' } : r))
+    } catch {}
+  }
+
+  const pendingCount = requests.filter(r => r.status === 'PENDING').length
 
   return (
     <>
@@ -60,12 +87,11 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {/* Tabs */}
         <div className="flex gap-1 bg-gray-100 rounded-xl p-1 mb-6">
           {([
-            { key: 'my-rides' as Tab, label: 'Minhas Caronas', count: mockMyRides.length },
-            { key: 'my-trips' as Tab, label: 'Minhas Viagens', count: mockMyTrips.length },
-            { key: 'requests' as Tab, label: 'Solicitações', count: mockRequests.filter(r => r.status === 'PENDING').length },
+            { key: 'my-rides' as Tab, label: 'Minhas Caronas', count: myRides.length },
+            { key: 'my-trips' as Tab, label: 'Minhas Viagens', count: myTrips.length },
+            { key: 'requests' as Tab, label: 'Solicitações', count: pendingCount },
           ]).map(({ key, label, count }) => (
             <button
               key={key}
@@ -77,97 +103,124 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        {/* My Rides (as driver) */}
-        {tab === 'my-rides' && (
+        {loading ? (
           <div className="space-y-4">
-            {mockMyRides.map((ride) => (
-              <div key={ride.id} className="bg-white rounded-xl shadow-sm p-5 border flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className="w-3 h-3 rounded-full bg-primary-500" />
-                    <div className="w-0.5 h-6 bg-gray-300" />
-                    <div className="w-3 h-3 rounded-full bg-secondary-500" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-gray-900">{ride.origin}</p>
-                    <p className="text-sm text-gray-500">{ride.destination}</p>
-                    <p className="text-xs text-gray-400 mt-1">{ride.date} • {ride.seats} vagas</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[ride.status]}`}>
-                    {statusLabels[ride.status]}
-                  </span>
-                  <span className="px-3 py-1 bg-secondary-50 text-secondary-600 rounded-full text-xs font-medium">
-                    {ride.requests} solicitações
-                  </span>
-                  <Link href={`/ride/${ride.id}`} className="text-primary-500 text-sm font-medium hover:underline">Ver →</Link>
-                </div>
+            {[1,2,3].map(i => (
+              <div key={i} className="bg-white rounded-xl shadow-sm p-5 border animate-pulse">
+                <div className="h-6 bg-gray-200 rounded w-2/3 mb-2" />
+                <div className="h-4 bg-gray-200 rounded w-1/2" />
               </div>
             ))}
           </div>
-        )}
+        ) : (
+          <>
+            {tab === 'my-rides' && (
+              <div className="space-y-4">
+                {myRides.length === 0 && (
+                  <div className="text-center py-16 text-gray-500">
+                    <p>Nenhuma carona oferecida ainda</p>
+                    <Link href="/offer" className="text-primary-500 font-medium hover:underline mt-2 inline-block">Oferecer carona</Link>
+                  </div>
+                )}
+                {myRides.map((ride: any) => (
+                  <div key={ride.id} className="bg-white rounded-xl shadow-sm p-5 border flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="flex flex-col items-center">
+                        <div className="w-3 h-3 rounded-full bg-primary-500" />
+                        <div className="w-0.5 h-6 bg-gray-300" />
+                        <div className="w-3 h-3 rounded-full bg-secondary-500" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{ride.originName}</p>
+                        <p className="text-sm text-gray-500">{ride.destinationName}</p>
+                        <p className="text-xs text-gray-400 mt-1">{new Date(ride.departureTime).toLocaleDateString('pt-BR')} • {ride.availableSeats} vagas</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[ride.status]}`}>
+                        {statusLabels[ride.status]}
+                      </span>
+                      <span className="px-3 py-1 bg-secondary-50 text-secondary-600 rounded-full text-xs font-medium">
+                        {ride.requests?.length || 0} solicitações
+                      </span>
+                      <Link href={`/ride/${ride.id}`} className="text-primary-500 text-sm font-medium hover:underline">Ver →</Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
 
-        {/* My Trips (as passenger) */}
-        {tab === 'my-trips' && (
-          <div className="space-y-4">
-            {mockMyTrips.map((trip) => (
-              <div key={trip.id} className="bg-white rounded-xl shadow-sm p-5 border flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="flex flex-col items-center">
-                    <div className="w-3 h-3 rounded-full bg-primary-500" />
-                    <div className="w-0.5 h-6 bg-gray-300" />
-                    <div className="w-3 h-3 rounded-full bg-secondary-500" />
+            {tab === 'my-trips' && (
+              <div className="space-y-4">
+                {myTrips.length === 0 && (
+                  <div className="text-center py-16 text-gray-500">
+                    <p>Nenhuma viagem como passageiro</p>
+                    <Link href="/search" className="text-primary-500 font-medium hover:underline mt-2 inline-block">Buscar caronas</Link>
                   </div>
-                  <div>
-                    <p className="font-medium text-gray-900">{trip.origin}</p>
-                    <p className="text-sm text-gray-500">{trip.destination}</p>
-                    <p className="text-xs text-gray-400 mt-1">{trip.date} • Motorista: {trip.driver}</p>
+                )}
+                {myTrips.map((trip: any) => (
+                  <div key={trip.id} className="bg-white rounded-xl shadow-sm p-5 border flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="flex flex-col items-center">
+                        <div className="w-3 h-3 rounded-full bg-primary-500" />
+                        <div className="w-0.5 h-6 bg-gray-300" />
+                        <div className="w-3 h-3 rounded-full bg-secondary-500" />
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{trip.ride?.originName}</p>
+                        <p className="text-sm text-gray-500">{trip.ride?.destinationName}</p>
+                        <p className="text-xs text-gray-400 mt-1">{new Date(trip.ride?.departureTime).toLocaleDateString('pt-BR')} • Motorista: {trip.ride?.driver?.name}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="font-bold text-primary-500 font-mono">$ {trip.amount}</span>
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[trip.status]}`}>
+                        {statusLabels[trip.status]}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-4">
-                  <span className="font-bold text-primary-500 font-mono">R$ {trip.price}</span>
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[trip.status]}`}>
-                    {statusLabels[trip.status]}
-                  </span>
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            )}
 
-        {/* Requests (as driver) */}
-        {tab === 'requests' && (
-          <div className="space-y-4">
-            {mockRequests.map((req) => (
-              <div key={req.id} className="bg-white rounded-xl shadow-sm p-5 border flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-sm text-gray-600">
-                    {req.passenger.split(' ').map(n => n[0]).join('')}
+            {tab === 'requests' && (
+              <div className="space-y-4">
+                {requests.length === 0 && (
+                  <div className="text-center py-16 text-gray-500">
+                    <p>Nenhuma solicitação pendente</p>
                   </div>
-                  <div>
-                    <p className="font-medium text-gray-900">{req.passenger}</p>
-                    <p className="text-sm text-gray-500">{req.ride} • {req.date}</p>
+                )}
+                {requests.map((req: any) => (
+                  <div key={req.id} className="bg-white rounded-xl shadow-sm p-5 border flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center font-bold text-sm text-gray-600">
+                        {req.passenger?.name?.split(' ').map((n: string) => n[0]).join('') || '??'}
+                      </div>
+                      <div>
+                        <p className="font-medium text-gray-900">{req.passenger?.name}</p>
+                        <p className="text-sm text-gray-500">{req.ride?.originName} → {req.ride?.destinationName}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[req.status]}`}>
+                        {statusLabels[req.status]}
+                      </span>
+                      {req.status === 'PENDING' && (
+                        <>
+                          <button onClick={() => handleAccept(req.rideId, req.id)} className="px-4 py-2 bg-primary-500 text-white rounded-lg text-sm font-medium hover:bg-primary-700">
+                            Aceitar
+                          </button>
+                          <button onClick={() => handleReject(req.rideId, req.id)} className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">
+                            Rejeitar
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className={`px-3 py-1 rounded-full text-xs font-medium ${statusColors[req.status]}`}>
-                    {statusLabels[req.status]}
-                  </span>
-                  {req.status === 'PENDING' && (
-                    <>
-                      <button className="px-4 py-2 bg-primary-500 text-white rounded-lg text-sm font-medium hover:bg-primary-700">
-                        Aceitar
-                      </button>
-                      <button className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50">
-                        Rejeitar
-                      </button>
-                    </>
-                  )}
-                </div>
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
       </div>
     </>

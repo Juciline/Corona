@@ -1,11 +1,17 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { EventsGateway } from '../events/events.gateway';
 import { CreateRideDto, CreateRideRequestDto } from './dto';
 import { RideStatus, RequestStatus } from '@prisma/client';
 
 @Injectable()
 export class RidesService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+    private events: EventsGateway,
+  ) {}
 
   async create(driverId: string, dto: CreateRideDto) {
     const user = await this.prisma.user.findUnique({ where: { id: driverId } });
@@ -87,6 +93,20 @@ export class RidesService {
     }
   }
 
+  async getMyRides(driverId: string) {
+    return this.prisma.ride.findMany({
+      where: { driverId },
+      include: {
+        driver: { select: { id: true, name: true, avatarUrl: true, averageRating: true, totalReviews: true } },
+        vehicle: true,
+        requests: {
+          include: { passenger: { select: { id: true, name: true, avatarUrl: true, averageRating: true } } },
+        },
+      },
+      orderBy: { departureTime: 'desc' },
+    });
+  }
+
   async findAll(filters: {
     originLat?: number;
     originLng?: number;
@@ -153,10 +173,34 @@ export class RidesService {
     if (ride.driverId !== driverId) throw new ForbiddenException('Acesso negado');
     if (ride.status === 'CANCELLED') throw new BadRequestException('Carona já cancelada');
 
-    return this.prisma.ride.update({
-      where: { id },
-      data: { status: 'CANCELLED' },
+    const [cancelledRide] = await this.prisma.$transaction([
+      this.prisma.ride.update({
+        where: { id },
+        data: { status: 'CANCELLED' },
+      }),
+      this.prisma.rideRequest.updateMany({
+        where: { rideId: id, status: { in: ['PENDING', 'ACCEPTED'] } },
+        data: { status: 'CANCELLED' },
+      }),
+    ]);
+
+    // Notify all passengers with pending/accepted requests
+    const requests = await this.prisma.rideRequest.findMany({
+      where: { rideId: id, status: 'CANCELLED' },
     });
+    for (const req of requests) {
+      await this.notifications.create(
+        req.passengerId,
+        'RIDE_CANCELLED',
+        'Carona cancelada',
+        `A carona ${ride.originName} → ${ride.destinationName} foi cancelada`,
+        { rideId: id },
+      );
+      this.events.notifyUser(req.passengerId, 'ride-cancelled', { rideId: id });
+    }
+    this.events.notifyRide(id, 'ride-cancelled', { rideId: id });
+
+    return cancelledRide;
   }
 
   async start(id: string, driverId: string) {
@@ -175,10 +219,20 @@ export class RidesService {
     if (ride.driverId !== driverId) throw new ForbiddenException('Acesso negado');
     if (ride.status !== 'IN_PROGRESS') throw new BadRequestException('Carona não está em andamento');
 
-    return this.prisma.ride.update({
-      where: { id },
-      data: { status: 'COMPLETED' },
-    });
+    const [completedRide] = await this.prisma.$transaction([
+      this.prisma.ride.update({
+        where: { id },
+        data: { status: 'COMPLETED' },
+      }),
+      this.prisma.rideRequest.updateMany({
+        where: { rideId: id, status: 'ACCEPTED' },
+        data: { status: 'COMPLETED' },
+      }),
+    ]);
+
+    this.events.notifyRide(id, 'ride-completed', { rideId: id });
+
+    return completedRide;
   }
 
   async createRequest(rideId: string, passengerId: string, dto: CreateRideRequestDto) {
@@ -204,7 +258,7 @@ export class RidesService {
     const priceRatio = tripDistance / totalDistance;
     const amount = Math.round(ride.pricePerSeat * priceRatio * 100) / 100;
 
-    return this.prisma.rideRequest.create({
+    const request = await this.prisma.rideRequest.create({
       data: {
         rideId,
         passengerId,
@@ -215,10 +269,23 @@ export class RidesService {
         dropoffLat: dto.dropoffLat,
         dropoffLng: dto.dropoffLng,
         message: dto.message,
-        amount: Math.max(amount, 5), // minimum R$5
+        amount: Math.max(amount, 5), // minimum $5
       },
       include: { passenger: { select: { id: true, name: true, avatarUrl: true } } },
     });
+
+    // Notify driver
+    const passenger = await this.prisma.user.findUnique({ where: { id: passengerId }, select: { name: true } });
+    await this.notifications.create(
+      ride.driverId,
+      'RIDE_REQUEST',
+      'Nova solicitação',
+      `${passenger?.name} solicitou uma vaga em ${ride.originName} → ${ride.destinationName}`,
+      { rideId, requestId: request.id },
+    );
+    this.events.notifyUser(ride.driverId, 'ride-request', { rideId, requestId: request.id });
+
+    return request;
   }
 
   async acceptRequest(rideId: string, requestId: string, driverId: string) {
@@ -241,6 +308,16 @@ export class RidesService {
       }),
     ]);
 
+    // Notify passenger
+    await this.notifications.create(
+      request.passengerId,
+      'REQUEST_ACCEPTED',
+      'Solicitação aceita',
+      `Sua solicitação para ${ride.originName} → ${ride.destinationName} foi aceita`,
+      { rideId },
+    );
+    this.events.notifyUser(request.passengerId, 'request-accepted', { rideId, requestId });
+
     return updatedRequest;
   }
 
@@ -248,10 +325,24 @@ export class RidesService {
     const ride = await this.findById(rideId);
     if (ride.driverId !== driverId) throw new ForbiddenException('Acesso negado');
 
-    return this.prisma.rideRequest.update({
+    const request = await this.prisma.rideRequest.findUnique({ where: { id: requestId } });
+    if (!request || request.rideId !== rideId) throw new NotFoundException('Solicitação não encontrada');
+
+    const updated = await this.prisma.rideRequest.update({
       where: { id: requestId },
       data: { status: 'REJECTED', rejectionReason: reason },
     });
+
+    await this.notifications.create(
+      request.passengerId,
+      'REQUEST_REJECTED',
+      'Solicitação rejeitada',
+      `Sua solicitação para ${ride.originName} → ${ride.destinationName} foi rejeitada`,
+      { rideId },
+    );
+    this.events.notifyUser(request.passengerId, 'request-rejected', { rideId, requestId });
+
+    return updated;
   }
 
   async getRequests(rideId: string, driverId: string) {

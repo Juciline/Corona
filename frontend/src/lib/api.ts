@@ -8,12 +8,16 @@ async function fetchApi<T>(endpoint: string, options: FetchOptions = {}): Promis
   const { token, ...fetchOptions } = options
 
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
     ...((options.headers as Record<string, string>) || {}),
   }
 
   if (token) {
     headers['Authorization'] = `Bearer ${token}`
+  }
+
+  const isFormData = fetchOptions.body instanceof FormData
+  if (!isFormData) {
+    headers['Content-Type'] = 'application/json'
   }
 
   const response = await fetch(`${API_URL}${endpoint}`, {
@@ -33,11 +37,17 @@ export const api = {
   auth: {
     register: (data: any) => fetchApi('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
     login: (data: any) => fetchApi('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+    refresh: (refreshToken: string) => fetchApi('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken }) }),
+    forgotPassword: (email: string) => fetchApi('/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),
+    resetPassword: (token: string, password: string) => fetchApi('/auth/reset-password', { method: 'POST', body: JSON.stringify({ token, password }) }),
   },
   users: {
     getMe: (token: string) => fetchApi('/users/me', { token }),
     update: (token: string, data: any) => fetchApi('/users/me', { method: 'PATCH', token, body: JSON.stringify(data) }),
     getById: (id: string) => fetchApi(`/users/${id}`),
+    getMyTrips: (token: string) => fetchApi('/users/me/trips', { token }),
+    uploadDocument: (token: string, formData: FormData) =>
+      fetchApi('/users/me/document', { method: 'POST', token, body: formData }),
   },
   vehicles: {
     list: (token: string) => fetchApi('/vehicles', { token }),
@@ -54,6 +64,7 @@ export const api = {
       fetchApi(`/rides/${id}/cancel`, { method: 'POST', token, body: JSON.stringify({ reason }) }),
     start: (token: string, id: string) => fetchApi(`/rides/${id}/start`, { method: 'POST', token }),
     complete: (token: string, id: string) => fetchApi(`/rides/${id}/complete`, { method: 'POST', token }),
+    getMine: (token: string) => fetchApi('/rides/mine', { token }),
     getRequests: (token: string, id: string) => fetchApi(`/rides/${id}/requests`, { token }),
     request: (token: string, id: string, data: any) =>
       fetchApi(`/rides/${id}/requests`, { method: 'POST', token, body: JSON.stringify(data) }),

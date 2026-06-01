@@ -27,9 +27,9 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold text-white mb-3">Segurança</h4>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/verification" className="hover:text-white">Verificação</Link></li>
-              <li><Link href="/insurance" className="hover:text-white">Seguro</Link></li>
-              <li><Link href="/report" className="hover:text-white">Denúncias</Link></li>
+              <li><Link href="/how-it-works" className="hover:text-white">Verificação</Link></li>
+              <li><span className="text-gray-500">Seguro</span></li>
+              <li><span className="text-gray-500">Denúncias</span></li>
             </ul>
           </div>
           <div>

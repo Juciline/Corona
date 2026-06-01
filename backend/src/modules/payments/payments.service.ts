@@ -1,11 +1,15 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 
 @Injectable()
 export class PaymentsService {
   private readonly PLATFORM_FEE_RATE = 0.10; // 10%
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private notifications: NotificationsService,
+  ) {}
 
   async createPaymentIntent(rideRequestId: string, userId: string) {
     const request = await this.prisma.rideRequest.findUnique({
@@ -58,6 +62,7 @@ export class PaymentsService {
   private async capturePayment(stripePaymentIntentId: string) {
     const payment = await this.prisma.payment.findUnique({
       where: { stripePaymentIntentId },
+      include: { rideRequest: { include: { ride: true } } },
     });
     if (!payment) return;
 
@@ -70,6 +75,16 @@ export class PaymentsService {
       where: { id: payment.rideRequestId },
       data: { paymentStatus: 'CAPTURED' },
     });
+
+    // Notify driver
+    const driverId = payment.rideRequest.ride.driverId;
+    await this.notifications.create(
+      driverId,
+      'PAYMENT_RECEIVED',
+      'Pagamento recebido',
+      `Pagamento de $ ${payment.driverAmount.toFixed(2)} confirmado`,
+      { paymentId: payment.id },
+    );
   }
 
   private async failPayment(stripePaymentIntentId: string) {

@@ -2,18 +2,32 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import Navbar from '@/components/Navbar'
+import { api } from '@/lib/api'
+import { useAuthStore } from '@/lib/store'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const router = useRouter()
+  const setAuth = useAuthStore((s) => s.setAuth)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    // TODO: integrate with API
-    setTimeout(() => setLoading(false), 1000)
+    setError('')
+    try {
+      const res = await api.auth.login({ email, password }) as { accessToken: string; user: any }
+      setAuth(res.user, res.accessToken)
+      router.push('/dashboard')
+    } catch (err: any) {
+      setError(err.message || 'Erro ao entrar')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -27,6 +41,11 @@ export default function LoginPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow-md p-8 space-y-6">
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                {error}
+              </div>
+            )}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">E-mail</label>
               <input

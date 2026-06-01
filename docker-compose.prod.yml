@@ -61,11 +61,11 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       target: runner
+      args:
+        NEXT_PUBLIC_API_URL: ${API_URL}
+        NEXT_PUBLIC_WS_URL: ${WS_URL}
     container_name: carona-frontend-prod
     restart: always
-    environment:
-      NEXT_PUBLIC_API_URL: ${API_URL}
-      NEXT_PUBLIC_WS_URL: ${WS_URL}
     depends_on:
       - backend
 
